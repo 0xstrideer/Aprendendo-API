@@ -1,7 +1,11 @@
 {
-  "name": "01.Restful",
+  "name": "aprendendo-api",
   "version": "1.0.0",
-  "main": "index.js",
+  "description": "Exemplo prático de uma API REST com Node.js e Express",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
   "license": "MIT",
   "dependencies": {
     "express": "^4.17.1"

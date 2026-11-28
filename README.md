@@ -18,7 +18,7 @@ Para você entender melhor o assunto, vou citar dois exemplos que me ajudaram a 
 
 > Imagine que você está navegando em uma loja online, como a Sam's Club, e encontra um produto interessante. Antes de finalizar a compra, você precisa saber quanto custará o frete até sua casa. Para isso, você informa seu CEP e clica no botão para calcular o frete. E se eu te dissesse que essa simples ação de informar seu CEP e verificar o valor está relacionada ao uso de uma API?
 
-Seria inviável para a loja manter um banco de dados com todos os endereços e CEPs do Brasil e criar uma lógica complexa para calcular o frete. As APIs oferecem um serviço terceirizado eficiente que realiza essas tarefas, permitindo que a loja se concentre em outras áreas do negócio.
+Seria inviável para a loja manter um banco de dados com todos os endereços e CEPs do Brasil e criar uma lógica complexa para calcular o frete. Em vez disso, ela consulta a API de um serviço externo (como os Correios ou uma transportadora), que já realiza essas tarefas, permitindo que a loja se concentre em outras áreas do negócio.
 
  - **Exemplo 2: Criando um serviço de streaming**
 
@@ -40,11 +40,11 @@ O Sistema A é responsável por fazer a solicitação, criando uma requisição 
 
 ### 2. API:
 
-A API atua como uma ponte entre o Sistema A e o Sistema B, recebendo requisições do Sistema A e encaminhando-as para o Sistema B, além de receber as respostas do Sistema B e enviá-las de volta ao Sistema A. Em resumo, a API facilita a comunicação entre o cliente e o servidor.
+A API é a interface que o Sistema B expõe para o mundo externo. Ela define quais requisições podem ser feitas (endpoints), em qual formato os dados devem ser enviados e em qual formato as respostas serão devolvidas. Funciona como um "contrato" entre o cliente e o servidor: o Sistema A não precisa saber como o Sistema B funciona por dentro, só precisa seguir as regras da API.
 
 ### 3. Sistema B (Servidor):
 
-O Sistema B é o servidor que recebe a solicitação da API, processa o pedido, busca as informações necessárias e cria uma resposta, que é então enviada de volta para a API e transmitida ao Sistema A. Portanto, o Sistema B responde à pergunta feita pelo Sistema A por meio da API.
+O Sistema B é o servidor que recebe a requisição através da sua API, processa o pedido, busca as informações necessárias e devolve uma resposta ao Sistema A. Portanto, o Sistema B responde à pergunta feita pelo Sistema A por meio da API.
 
 <hr>
 
@@ -66,16 +66,16 @@ Um estilo de arquitetura que utiliza padrões web existentes, incluindo HTTP. Ba
 
 **3. GraphQL:**  
 Uma linguagem de consulta para APIs. Permite que os clientes solicitem apenas os dados de que precisam.  
-  - **Prós:** Flexível, evita sobrecarga e subutilização de dados, otimizado para dispositivos móveis  
+  - **Prós:** Flexível, evita buscar dados a mais (*over-fetching*) ou a menos (*under-fetching*), bom para aplicações móveis  
   - **Contras:** Curva de aprendizado mais íngreme, maior complexidade na implementação  
 
 **4. gRPC:**  
-Baseado em HTTP/2 e desenvolvido pelo Google, utiliza Protocol Buffers como linguagem de interface.  
+Framework de RPC (chamada de procedimento remoto) desenvolvido pelo Google, baseado em HTTP/2 e que utiliza Protocol Buffers para definir a interface e serializar os dados.  
   - **Prós:** Rápido, suporte para streaming bidirecional, agnóstico à linguagem  
   - **Contras:** Menos amigável para navegadores e redes restritivas  
 
 **5. WebSocket:**  
-Permite comunicação bidirecional entre cliente e servidor, sendo útil para aplicações em tempo real.  
+Protocolo que mantém uma conexão aberta e permite comunicação bidirecional entre cliente e servidor, sendo útil para aplicações em tempo real (chats, jogos, notificações).  
   - **Prós:** Comunicação em tempo real, eficiente no uso de dados  
   - **Contras:** Maior complexidade na configuração e no gerenciamento de conexões  
 
@@ -96,3 +96,32 @@ Um protocolo de mensagens focado em comunicação intermediada por brokers.
 
 > **Observação:**  
 Não existe uma abordagem única para todos os casos quando se trata de APIs. O melhor método depende do problema específico, do ambiente e dos requisitos do sistema. Cada estilo possui pontos fortes, e a escolha correta depende do contexto.
+
+<hr>
+
+### Exemplo prático (REST com Node.js + Express)
+
+Este repositório contém uma API REST simples em [server.js](server.js) que gerencia uma lista de clientes (carregada de [data.json](data.json)).
+
+**Como rodar:**
+
+```bash
+npm install
+npm start
+```
+
+O servidor sobe em `http://localhost:3000`.
+
+**Endpoints:**
+
+| Método | Rota           | Descrição                         | Resposta de sucesso |
+|--------|----------------|-----------------------------------|---------------------|
+| GET    | `/clients`     | Lista todos os clientes           | `200 OK`            |
+| GET    | `/clients/:id` | Busca um cliente pelo id          | `200 OK`            |
+| POST   | `/clients`     | Cria um cliente (`name`, `email`) | `201 Created`       |
+| PUT    | `/clients/:id` | Atualiza `name` e/ou `email`      | `200 OK`            |
+| DELETE | `/clients/:id` | Remove um cliente                 | `204 No Content`    |
+
+Quando o cliente não existe, a API responde `404 Not Found`. No POST sem `name` ou `email`, responde `400 Bad Request`.
+
+> Os dados ficam apenas em memória: ao reiniciar o servidor, tudo volta ao conteúdo original do `data.json`.
